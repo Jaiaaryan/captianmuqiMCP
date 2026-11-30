@@ -4,22 +4,19 @@ name: Uptime probe
 # directory emailed to say our connector was unhealthy. This is the cheapest
 # thing that would have told us first.
 #
-# Every five minutes: probe the cloud's health endpoint, the anonymous MCP demo
+# On demand: probe the cloud's health endpoint, the anonymous MCP demo
 # endpoint and the marketing site. On failure, open an issue labelled
 # `incident` (or comment on the open one, at most every 30 minutes); on
 # recovery, comment and close it. The heap percentage that /health now
 # reports is written to the run summary on every probe, so the trend is
 # visible here without SSH.
 #
-# A schedule is best-effort on GitHub — delayed under load, never early. In
-# its first ten hours this ran three times, not 120. The minute-by-minute
-# probe is a systemd timer on the droplet (deploy/cloud/uptime-probe.sh);
+# The minute-by-minute probe is a systemd timer on the droplet
+# (deploy/cloud/uptime-probe.sh);
 # this one remains as an independent second opinion that does not live on
 # the machine it watches, and for the issue it opens.
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       simulate_failure:
@@ -107,7 +104,7 @@ jobs:
           when=$(date -u +'%Y-%m-%d %H:%M UTC')
           body=$(printf '**%s**\n\n%s\n\nRun: %s/%s/actions/runs/%s' "$when" "${{ steps.probe.outputs.report }}" "$GITHUB_SERVER_URL" "$REPO" "$GITHUB_RUN_ID")
           if [ -z "$existing" ] || [ "$existing" = "null" ]; then
-            gh issue create --repo "$REPO" --label incident --title "$TITLE" --body "$(printf 'The uptime probe failed. It runs every five minutes; this issue is updated at most every thirty and closed automatically on recovery.\n\n%s' "$body")"
+            gh issue create --repo "$REPO" --label incident --title "$TITLE" --body "$(printf 'The uptime probe failed. Subsequent runs can update this issue at most every thirty minutes and close it when they detect recovery.\n\n%s' "$body")"
           else
             num=$(echo "$existing" | jq -r .number)
             last=$(gh issue view "$num" --repo "$REPO" --json comments --jq '.comments[-1].createdAt // ""')

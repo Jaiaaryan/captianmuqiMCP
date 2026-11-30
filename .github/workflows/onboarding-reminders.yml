@@ -1,11 +1,11 @@
 name: Onboarding reminders cron
 
-# Pings the cloud backend every hour. The endpoint
+# Pings the cloud backend daily. The endpoint
 # (`/api/cron/onboarding-reminders`) is idempotent — re-running within
 # a window won't double-send because per-user counters, flags and timing
 # checks are persisted.
 #
-# Hourly because the first nudge goes out an hour after sign-up, to people
+# The first nudge becomes eligible an hour after sign-up, for people
 # whose workspace is still empty (how to connect an app from the chat or the
 # dashboard). The other passes (trial lifecycle, win-back, licence
 # re-verification, release of deleted workspaces' licences) are gated by their
@@ -13,7 +13,7 @@ name: Onboarding reminders cron
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       target_url:
