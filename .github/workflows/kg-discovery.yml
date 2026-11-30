@@ -7,12 +7,7 @@ name: Knowledge graph discovery cron
 # per-connector watermarks mean a re-run won't re-ingest already-seen
 # invocations, and the per-run org cap (KG_CRON_MAX_ORGS) bounds cost.
 #
-# Schedule: every 2 hours, so the observational layer stays reasonably
-# fresh without heavy load (work is incremental + capped).
-
 on:
-  schedule:
-    - cron: '0 */2 * * *'
   workflow_dispatch:
     inputs:
       target_url:
