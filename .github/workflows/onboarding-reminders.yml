@@ -1,6 +1,6 @@
 name: Onboarding reminders cron
 
-# Pings the cloud backend on demand. The endpoint
+# Pings the cloud backend daily. The endpoint
 # (`/api/cron/onboarding-reminders`) is idempotent — re-running within
 # a window won't double-send because per-user counters, flags and timing
 # checks are persisted.
@@ -12,6 +12,8 @@ name: Onboarding reminders cron
 # own windows and flags, so running them more often sends nothing twice.
 
 on:
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       target_url:
